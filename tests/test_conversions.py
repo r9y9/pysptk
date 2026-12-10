@@ -289,6 +289,16 @@ def test_mgclsp2sp(order, alpha, gamma, fftlen):
     __test(order, alpha, gamma, fftlen)
 
 
+@pytest.mark.parametrize("order", [15, 20, 25])
+def test_mgclsp2sp_order(order):
+    # alpha=0 and gamma=-1 reduce mgclsp2sp to lsp2sp
+    lsp = pysptk.lpc2lsp(pysptk.lpc(windowed_dummy_data(512), order))
+    sp = pysptk.lsp2sp(lsp)
+    assert np.allclose(pysptk.mgclsp2sp(lsp, 0.0, -1.0), sp)
+    nogain = pysptk.mgclsp2sp(lsp[1:].copy(), 0.0, -1.0, gain=False)
+    assert np.allclose(nogain, sp - lsp[0])
+
+
 def test_mgclsp2sp_corner_case():
     def __test(order, alpha, gamma, fftlen):
         np.random.seed(98765)
