@@ -649,7 +649,7 @@ def mgclsp2sp(np.ndarray[np.float64_t, ndim=1, mode="c"] lsp not None,
     assert_gamma(gamma)
     assert_fftlen(fftlen)
 
-    cdef int order = gain if len(lsp) - 1 else len(lsp)
+    cdef int order = len(lsp) - 1 if gain else len(lsp)
     cdef np.ndarray[np.float64_t, ndim = 1, mode = "c"] sp
     sp = np.empty((fftlen >> 1) + 1, dtype=np.float64)
 
