@@ -324,3 +324,13 @@ def test_LSPDF(order):
         assert np.all(np.isfinite(y))
 
     __test_synthesis(LSPDF(order))
+
+
+def test_excite_gaussian_is_reproducible():
+    # See https://github.com/r9y9/pysptk/issues/116
+    pitch = np.zeros(10)
+    expected = pysptk.excite(pitch, 80, gaussian=True, seed=1)
+
+    # an earlier call that draws an odd number of noise samples
+    pysptk.excite(np.zeros(2), 81, gaussian=True, seed=1)
+    assert np.array_equal(expected, pysptk.excite(pitch, 80, gaussian=True, seed=1))
