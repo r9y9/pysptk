@@ -45,3 +45,17 @@ def test_cdist():
     d = np.fromfile(join(DATA_DIR, "test16k.cdist"), dtype=np.float32)
     d_hat = pysptk.cdist(c1, c2, otype=0, frame=True)
     assert np.allclose(d, d_hat)
+
+
+@pytest.mark.parametrize(
+    "shape1, shape2",
+    [
+        ((2, 2), (2, 3)),
+        ((2, 3), (2, 2)),
+        ((1, 3), (2, 3)),
+        ((2, 2, 3), (2, 2, 3)),
+    ],
+)
+def test_cdist_rejects_invalid_frame_shapes(shape1, shape2):
+    with pytest.raises(ValueError, match="same two-dimensional shape"):
+        pysptk.cdist(np.ones(shape1), np.zeros(shape2), otype=1, frame=True)

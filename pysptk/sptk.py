@@ -155,10 +155,10 @@ def cdist(c1, c2, otype=0, frame=False):
 
     Parameters
     ----------
-    c1 : array
-        Minimum-phase cepstrum
-    c2 : array
-        Minimum-phase cepstrum
+    c1 : array, shape (n_frames, order + 1)
+        Minimum-phase cepstrum.
+    c2 : array, shape (n_frames, order + 1)
+        Minimum-phase cepstrum with the same shape as c1.
     otype : int
         Output data type
             (0) [db]
@@ -179,8 +179,8 @@ def cdist(c1, c2, otype=0, frame=False):
     if otype not in [0, 1, 2]:
         raise ValueError("unsupported otype: %d, must be in 0:2" % otype)
 
-    assert c1.shape[0] == c2.shape[0]
-    c1.shape[0]
+    if c1.ndim != 2 or c1.shape != c2.shape:
+        raise ValueError("c1 and c2 must have the same two-dimensional shape")
 
     s = ((c1[:, 1:] - c2[:, 1:]) ** 2).sum(-1)
 
