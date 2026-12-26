@@ -16,6 +16,20 @@ def __dummy_windowed_frames(source, frame_len=512, hopsize=80):
     return 0.5 * 32768.0 * windowed
 
 
+@pytest.mark.parametrize("length", [2, 6])
+@pytest.mark.parametrize("transpose", [False, True])
+def test_partial_hop_preserves_waveform_prefix(length, transpose):
+    from pysptk.synthesis import MLSADF
+
+    coefs = np.array([[0.0, 0.0], [np.log(2.0), 0.0]])
+    source = np.ones(8)
+
+    def synthesize(samples):
+        return Synthesizer(MLSADF(1), 4, transpose).synthesis(samples, coefs)
+
+    np.testing.assert_allclose(synthesize(source[:length]), synthesize(source)[:length])
+
+
 @pytest.mark.parametrize("order", [20, 25])
 @pytest.mark.parametrize("pd", [4, 5, 6, 7])
 def test_LMADF(order, pd):
