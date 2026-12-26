@@ -208,8 +208,12 @@ class Synthesizer(object):
             b_curr = b[i, :]
 
             s, e = i * self.hopsize, (i + 1) * self.hopsize
-            if e > len(source):
+            if s >= len(source):
                 break
+            if e > len(source):
+                # Keep the same coefficient slope as a complete hop.
+                fraction = (len(source) - s) / self.hopsize
+                b_curr = b_prev + (b_curr - b_prev) * fraction
 
             y[s:e] = self.synthesis_one_frame(source[s:e], b_prev, b_curr)
 
